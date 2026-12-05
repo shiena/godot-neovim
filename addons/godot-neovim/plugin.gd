@@ -133,7 +133,10 @@ func _set_line_numbers(editor: CodeEdit, absolute: bool, relative: bool) -> void
 		var digits := str(editor.get_line_count()).length()
 		var font := editor.get_theme_font(&"font")
 		var size := editor.get_theme_font_size(&"font_size")
-		editor.set_gutter_width(gutter, ceili(font.get_string_size("0".repeat(digits + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x))
+		var label_size := font.get_string_size(
+			"0".repeat(digits + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, size
+		)
+		editor.set_gutter_width(gutter, ceili(label_size.x))
 		editor.set_gutter_custom_draw(gutter, _draw_number.bind(editor, absolute))
 	elif gutter >= 0:
 		editor.remove_gutter(gutter)
@@ -159,7 +162,10 @@ func _draw_number(line: int, _gutter: int, rect: Rect2, editor: CodeEdit, absolu
 	var size := editor.get_theme_font_size(&"font_size")
 	var pos := rect.position
 	pos.y += (rect.size.y - font.get_height(size)) / 2 + font.get_ascent(size)
-	editor.draw_string(font, pos, str(number), HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - 2, size, editor.get_theme_color(&"line_number_color"))
+	editor.draw_string(
+		font, pos, str(number), HORIZONTAL_ALIGNMENT_RIGHT,
+		rect.size.x - 2, size, editor.get_theme_color(&"line_number_color")
+	)
 
 
 func _cleanup_input_handler() -> void:

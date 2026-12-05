@@ -291,7 +291,8 @@ func native_text_controls() -> void:
 	await pause()
 
 func line_number_commands() -> void:
-	var editor := EditorInterface.get_script_editor().get_current_editor().get_base_editor() as CodeEdit
+	var current := EditorInterface.get_script_editor().get_current_editor()
+	var editor := current.get_base_editor() as CodeEdit
 	await focus_editor(editor)
 	for step in [
 		["nonumber norelativenumber", false, false],
