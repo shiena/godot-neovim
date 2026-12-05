@@ -60,7 +60,7 @@
     "text": "aaa\nbbb\nccc",
     "cursor": [0, 0],
     "steps": [
-      {"ex": "set number | sleep 300m | normal! j"},
+      {"ex": "se filetype? | sleep 300m | normal! j"},
       {"ex": "set number | normal! j"},
       {"frame_probe": 0.15},
       {"wait": 0.4}

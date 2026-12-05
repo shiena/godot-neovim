@@ -57,6 +57,7 @@ Relative numbers show how many lines to move. For example, if the line you want 
 | Hidden | `:set nonu nornu` | None |
 
 You can also change either option independently.
+Use `:se` as a shorthand for `:set` with any option, for example `:se rnu!` or `:se filetype?`.
 
 | Option | Enable | Disable | Toggle |
 |--------|--------|---------|--------|
