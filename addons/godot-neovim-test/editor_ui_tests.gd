@@ -289,3 +289,27 @@ func native_text_controls() -> void:
 	host.remove_control_from_bottom_panel(box)
 	box.queue_free()
 	await pause()
+
+func line_number_commands() -> void:
+	var editor := EditorInterface.get_script_editor().get_current_editor().get_base_editor() as CodeEdit
+	await focus_editor(editor)
+	for step in [
+		["nonumber norelativenumber", false, false],
+		["number!", true, false],
+		["nu!", false, false],
+		["rnu!", false, true],
+		["relativenumber!", false, false],
+		["nu rnu", false, true],
+		["nornu", true, false],
+		["nonu", false, false],
+		["nu", true, false],
+		["nonumber", false, false],
+		["rnu", false, true],
+		["norelativenumber", false, false],
+	]:
+		await ex(editor, "set " + str(step[0]))
+		var relative := false
+		for gutter in editor.get_gutter_count():
+			if editor.get_gutter_name(gutter) == "godot_neovim_relative_numbers":
+				relative = editor.is_gutter_drawn(gutter)
+		check(step[0], [editor.gutters_draw_line_numbers, relative], [step[1], step[2]])

@@ -9,6 +9,14 @@ function M.setup_autocmds()
     -- Create autocmd group for godot-neovim
     local augroup = vim.api.nvim_create_augroup('godot_neovim', { clear = true })
 
+    vim.api.nvim_create_autocmd('OptionSet', {
+        group = augroup,
+        pattern = { 'number', 'relativenumber' },
+        callback = function()
+            vim.rpcnotify(0, 'godot_line_numbers', vim.wo.number, vim.wo.relativenumber)
+        end
+    })
+
     -- Send cursor position on cursor movement
     -- This sends actual byte position (not screen position like grid_cursor_goto)
     -- Throttled: only send notification when cursor or mode actually changed

@@ -191,6 +191,7 @@ function M.switch_to_buffer(path, lines, indent_opts, unmodified)
 
     -- Switch to the buffer
     vim.api.nvim_set_current_buf(bufnr)
+    vim.rpcnotify(0, 'godot_line_numbers', vim.wo.number, vim.wo.relativenumber)
 
     -- Initialize content only for new/uninitialized buffers
     -- Don't re-init existing buffers - it would reset undo history

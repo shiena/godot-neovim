@@ -5,6 +5,21 @@ use crate::neovim::ExternalSyncStatus;
 use godot::prelude::*;
 
 impl GodotNeovimPlugin {
+    fn update_line_numbers(&mut self, absolute: bool, relative: bool) {
+        if let Some(editor) = self
+            .current_editor
+            .as_ref()
+            .filter(|e| e.is_instance_valid())
+        {
+            let args = [
+                editor.to_variant(),
+                absolute.to_variant(),
+                relative.to_variant(),
+            ];
+            self.base_mut().emit_signal("line_numbers_changed", &args);
+        }
+    }
+
     /// Switch to Neovim buffer for the current file
     /// Creates buffer if not exists, initializes content if new
     /// Returns (line, col, keep_godot_cursor): zero-based line and byte column,
@@ -844,6 +859,9 @@ impl GodotNeovimPlugin {
                     crate::verbose_print!("[godot-neovim] Buffer {} detached", buf);
                     self.sync_manager.set_attached(false);
                 }
+                BufEvent::LineNumbers { absolute, relative } => {
+                    self.update_line_numbers(absolute, relative)
+                }
                 BufEvent::ModifiedChanged { .. } => {
                     // Ignore during escape - this is from our sync, not user edit
                 }
@@ -1090,6 +1108,9 @@ impl GodotNeovimPlugin {
                 BufEvent::Detach { buf } => {
                     crate::verbose_print!("[godot-neovim] Buffer {} detached", buf);
                     self.sync_manager.set_attached(false);
+                }
+                BufEvent::LineNumbers { absolute, relative } => {
+                    self.update_line_numbers(absolute, relative)
                 }
                 BufEvent::ModifiedChanged { modified, .. } => {
                     crate::verbose_print!("[godot-neovim] Buffer modified changed: {}", modified);

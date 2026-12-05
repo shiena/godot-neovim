@@ -15,6 +15,8 @@ var _input_handler: GodotNeovimInput
 ## Keymap editor dock panel
 var _keymap_editor: GodotNeovimKeymapEditor
 var _toolbar_button: MenuButton
+const NUMBER_GUTTER := &"godot_neovim_relative_numbers"
+var _original_numbers := {}
 var _neovim_active := false
 
 
@@ -98,6 +100,7 @@ func _set_neovim_active(active: bool) -> void:
 
 
 func _setup_input_handler(plugin_node: Node) -> void:
+	plugin_node.line_numbers_changed.connect(_set_line_numbers)
 	_input_handler = GodotNeovimInput.new()
 	_input_handler.setup(plugin_node)
 	plugin_node.set_input_handler(Callable(_input_handler, &"_on_dispatch"))
@@ -111,7 +114,66 @@ func _setup_input_handler(plugin_node: Node) -> void:
 	print("[godot-neovim] Keymap editor dock added")
 
 
+func _set_line_numbers(editor: CodeEdit, absolute: bool, relative: bool) -> void:
+	var id := editor.get_instance_id()
+	if not _original_numbers.has(id):
+		_original_numbers[id] = editor.gutters_draw_line_numbers
+	var gutter := _number_gutter(editor)
+	editor.gutters_draw_line_numbers = absolute and not relative
+	if relative:
+		if gutter == -1:
+			gutter = 0
+			for index in editor.get_gutter_count():
+				if editor.get_gutter_name(index) == "line_numbers":
+					gutter = index
+					break
+			editor.add_gutter(gutter)
+			editor.set_gutter_name(gutter, NUMBER_GUTTER)
+			editor.set_gutter_type(gutter, TextEdit.GUTTER_TYPE_CUSTOM)
+		var digits := str(editor.get_line_count()).length()
+		var font := editor.get_theme_font(&"font")
+		var size := editor.get_theme_font_size(&"font_size")
+		editor.set_gutter_width(gutter, ceili(font.get_string_size("0".repeat(digits + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x))
+		editor.set_gutter_custom_draw(gutter, _draw_number.bind(editor, absolute))
+	elif gutter >= 0:
+		editor.remove_gutter(gutter)
+	editor.queue_redraw()
+
+
+func _number_gutter(editor: CodeEdit) -> int:
+	for index in editor.get_gutter_count():
+		if editor.get_gutter_name(index) == NUMBER_GUTTER:
+			return index
+	return -1
+
+
+func _draw_number(line: int, _gutter: int, rect: Rect2, editor: CodeEdit, absolute: bool) -> void:
+	var caret := editor.get_caret_line()
+	var number := absi(line - caret)
+	for folded: int in editor.get_folded_lines():
+		if folded >= mini(line, caret) and folded < maxi(line, caret):
+			number -= editor.get_next_visible_line_offset_from(folded, 1) - 1
+	if line == caret and absolute:
+		number = line + 1
+	var font := editor.get_theme_font(&"font")
+	var size := editor.get_theme_font_size(&"font_size")
+	var pos := rect.position
+	pos.y += (rect.size.y - font.get_height(size)) / 2 + font.get_ascent(size)
+	editor.draw_string(font, pos, str(number), HORIZONTAL_ALIGNMENT_RIGHT, rect.size.x - 2, size, editor.get_theme_color(&"line_number_color"))
+
+
 func _cleanup_input_handler() -> void:
+	for node in get_tree().get_nodes_in_group(&"godot_neovim"):
+		if node.line_numbers_changed.is_connected(_set_line_numbers):
+			node.line_numbers_changed.disconnect(_set_line_numbers)
+	for id: int in _original_numbers:
+		var editor := instance_from_id(id) as CodeEdit
+		if is_instance_valid(editor):
+			var gutter := _number_gutter(editor)
+			if gutter >= 0:
+				editor.remove_gutter(gutter)
+			editor.gutters_draw_line_numbers = _original_numbers[id]
+	_original_numbers.clear()
 	if _keymap_editor:
 		remove_control_from_docks(_keymap_editor)
 		_keymap_editor.queue_free()

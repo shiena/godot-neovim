@@ -783,6 +783,9 @@ impl GodotNeovimPlugin {
     #[signal]
     fn key_sent(key: GString);
 
+    #[signal]
+    fn line_numbers_changed(editor: Gd<CodeEdit>, absolute: bool, relative: bool);
+
     /// Activate or deactivate the plugin.
     /// Called by plugin.gd's _enter_tree/_exit_tree/_disable_plugin to control the lifecycle.
     /// This is needed because GDExtension EditorPlugin classes are auto-loaded by Godot
