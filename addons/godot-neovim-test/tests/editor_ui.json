@@ -43,5 +43,10 @@
     "id": 1008,
     "name": "TextEdit and LineEdit keep native text input",
     "ui_case": "native_text_controls"
+  },
+  {
+    "id": 1009,
+    "name": "Line number options support disabling and toggling",
+    "ui_case": "line_number_commands"
   }
 ]

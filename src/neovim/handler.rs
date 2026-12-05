@@ -39,17 +39,35 @@ pub enum BufEvent {
     /// Buffer lines changed
     Lines(BufLinesEvent),
     /// Only changedtick updated (no content change)
-    ChangedTick { _buf: i64, tick: i64 },
+    ChangedTick {
+        _buf: i64,
+        tick: i64,
+    },
     /// Buffer detached
-    Detach { buf: i64 },
+    Detach {
+        buf: i64,
+    },
+    LineNumbers {
+        absolute: bool,
+        relative: bool,
+    },
     /// Buffer modified flag changed (from BufModifiedSet autocmd)
-    ModifiedChanged { _buf: i64, modified: bool },
+    ModifiedChanged {
+        _buf: i64,
+        modified: bool,
+    },
     /// Buffer entered (from BufEnter autocmd - for cross-buffer jumps)
-    BufEnter { _buf: i64, path: String },
+    BufEnter {
+        _buf: i64,
+        path: String,
+    },
     /// Save buffer request (from BufWriteCmd - :w command)
     SaveBuffer,
     /// Close buffer request (from :q, :qa commands)
-    CloseBuffer { bang: bool, all: bool },
+    CloseBuffer {
+        bang: bool,
+        all: bool,
+    },
     /// Save and close request (from :wq command)
     SaveAndClose,
     /// Save all and close all request (from :wqa command)
@@ -520,6 +538,18 @@ impl Handler for NeovimHandler {
             "godot_command_barrier" => self.command_barrier.notify_one(),
             "godot_buf_lines" => self.handle_godot_buf_lines(args).await,
             "godot_cursor_moved" => self.handle_godot_cursor_moved(args).await,
+            "godot_line_numbers" => {
+                if let [Some(absolute), Some(relative)] = [
+                    args.first().and_then(Value::as_bool),
+                    args.get(1).and_then(Value::as_bool),
+                ] {
+                    self.buf_events
+                        .lock()
+                        .await
+                        .push_back(BufEvent::LineNumbers { absolute, relative });
+                    self.has_buf_events.store(true, Ordering::SeqCst);
+                }
+            }
             "godot_modified_changed" => self.handle_godot_modified_changed(args).await,
             "godot_buf_enter" => self.handle_godot_buf_enter(args).await,
             "godot_save_buffer" => self.handle_godot_save_buffer(args).await,

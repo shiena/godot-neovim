@@ -247,10 +247,9 @@ impl GodotNeovimPlugin {
                 else if cmd == "version" || cmd == "ver" {
                     self.cmd_version();
                 }
-                // :set - forward to Neovim (e.g., :set filetype?, :set number)
+                // Let Neovim interpret options for both :set and :se.
                 // User-defined commands (start with uppercase) are also handled by Neovim
-                else if cmd == "set"
-                    || cmd.starts_with("set ")
+                else if matches!(cmd.split_ascii_whitespace().next(), Some("set" | "se"))
                     || cmd.chars().next().is_some_and(|c| c.is_ascii_uppercase())
                 {
                     self.cmd_forward_to_neovim(cmd);

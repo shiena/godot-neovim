@@ -44,6 +44,26 @@ Use `:help` or press F1 and search for **GodotNeovim** for help inside the edito
 | `[m` | Jump to previous method start |
 | `]m` | Jump to next method start |
 
+## Line numbers
+
+In the Godot script editor, enter one of these commands in normal mode and press Enter.
+Relative numbers show how many lines to move. For example, if the line you want shows `3` below the cursor, press `3j` to reach it.
+
+| Display | Command | Numbers on lines 9, 10, and 11 with the cursor on line 10 |
+|---------|---------|-----------------------------------------------------------|
+| Absolute | `:set nu nornu` | `9, 10, 11` |
+| Relative | `:set nonu rnu` | `1, 0, 1` |
+| Absolute on the cursor line, relative elsewhere | `:set nu rnu` | `1, 10, 1` |
+| Hidden | `:set nonu nornu` | None |
+
+You can also change either option independently.
+Use `:se` as a shorthand for `:set` with any option, for example `:se rnu!` or `:se filetype?`.
+
+| Option | Enable | Disable | Toggle |
+|--------|--------|---------|--------|
+| Absolute | `:set number` or `:set nu` | `:set nonumber` or `:set nonu` | `:set number!` or `:set nu!` |
+| Relative | `:set relativenumber` or `:set rnu` | `:set norelativenumber` or `:set nornu` | `:set relativenumber!` or `:set rnu!` |
+
 ## Search
 
 | Command | Description |
