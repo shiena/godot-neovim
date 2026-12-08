@@ -7,7 +7,7 @@ use godot::prelude::*;
 impl GodotNeovimPlugin {
     /// :marks - Show all marks
     pub(in crate::plugin) fn cmd_show_marks(&self) {
-        if self.marks.is_empty() {
+        if self.marks.is_empty() && self.file_marks.is_empty() {
             godot_print!("[godot-neovim] :marks - No marks set");
             return;
         }
@@ -21,6 +21,11 @@ impl GodotNeovimPlugin {
 
         for (mark, (line, col)) in marks {
             godot_print!(" {}    {:>4}  {:>3}", mark, line + 1, col);
+        }
+        let mut file_marks: Vec<_> = self.file_marks.iter().collect();
+        file_marks.sort_by_key(|(mark, _)| *mark);
+        for (mark, (path, line, col)) in file_marks {
+            godot_print!(" {}    {:>4}  {:>3}  {}", mark, line + 1, col, path);
         }
     }
 

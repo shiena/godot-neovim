@@ -1,9 +1,11 @@
 //! Marks and jump list functionality
 
-use super::GodotNeovimPlugin;
+use super::{EditorType, GodotNeovimPlugin};
+use godot::classes::{EditorInterface, ResourceLoader, Script};
+use godot::prelude::*;
 
 impl GodotNeovimPlugin {
-    /// Set a mark at current position (m{a-z})
+    /// Set a mark at current position
     pub(super) fn set_mark(&mut self, mark: char) {
         let Some(ref editor) = self.current_editor else {
             return;
@@ -11,6 +13,15 @@ impl GodotNeovimPlugin {
 
         let line = editor.get_caret_line();
         let col = editor.get_caret_column();
+        if mark.is_ascii_uppercase() {
+            if self.current_editor_type == EditorType::Script
+                && !self.current_script_path.is_empty()
+            {
+                self.file_marks
+                    .insert(mark, (self.current_script_path.clone(), line, col));
+            }
+            return;
+        }
         self.marks.insert(mark, (line, col));
         crate::verbose_print!(
             "[godot-neovim] m{}: Set mark at line {}, col {}",
@@ -20,71 +31,47 @@ impl GodotNeovimPlugin {
         );
     }
 
-    /// Jump to mark line ('{a-z})
-    pub(super) fn jump_to_mark_line(&mut self, mark: char) {
-        // Add to jump list before jumping
+    pub(super) fn jump_to_mark(&mut self, mark: char, exact: bool) {
+        let (line, col) = if mark.is_ascii_uppercase() {
+            let Some((path, line, col)) = self.file_marks.get(&mark).cloned() else {
+                return;
+            };
+            if path != self.current_script_path {
+                let Some(script) = ResourceLoader::singleton()
+                    .load(&path)
+                    .and_then(|res| res.try_cast::<Script>().ok())
+                else {
+                    godot_warn!("[godot-neovim] Cannot open marked script: {}", path);
+                    return;
+                };
+                self.add_to_jump_list();
+                self.pending_file_mark = Some((path, line, exact.then_some(col)));
+                EditorInterface::singleton().call_deferred("edit_script", &[script.to_variant()]);
+                return;
+            }
+            (line, col)
+        } else if let Some(position) = self.marks.get(&mark) {
+            *position
+        } else {
+            return;
+        };
         self.add_to_jump_list();
-
-        let Some((line, _)) = self.marks.get(&mark).copied() else {
-            crate::verbose_print!("[godot-neovim] '{}: Mark not set", mark);
-            return;
-        };
-
-        let Some(ref mut editor) = self.current_editor else {
-            return;
-        };
-
-        let line_count = editor.get_line_count();
-        let target_line = line.min(line_count - 1);
-        editor.set_caret_line(target_line);
-
-        // Move to first non-blank character (Vim behavior for ')
-        let line_text = editor.get_line(target_line).to_string();
-        let first_non_blank = line_text
-            .chars()
-            .position(|c| !c.is_whitespace())
-            .unwrap_or(0);
-        editor.set_caret_column(first_non_blank as i32);
-
+        self.place_mark_cursor(line, exact.then_some(col));
         self.sync_cursor_to_neovim();
-        crate::verbose_print!(
-            "[godot-neovim] '{}: Jumped to line {}",
-            mark,
-            target_line + 1
-        );
     }
 
-    /// Jump to exact mark position (`{a-z})
-    pub(super) fn jump_to_mark_position(&mut self, mark: char) {
-        // Add to jump list before jumping
-        self.add_to_jump_list();
-
-        let Some((line, col)) = self.marks.get(&mark).copied() else {
-            crate::verbose_print!("[godot-neovim] `{}: Mark not set", mark);
+    pub(super) fn place_mark_cursor(&mut self, line: i32, col: Option<i32>) {
+        let Some(editor) = self.current_editor.as_mut() else {
             return;
         };
-
-        let Some(ref mut editor) = self.current_editor else {
-            return;
+        let line = line.min(editor.get_line_count() - 1);
+        let text = editor.get_line(line).to_string();
+        let col = match col {
+            Some(col) => col.min(text.chars().count() as i32),
+            None => text.chars().position(|c| !c.is_whitespace()).unwrap_or(0) as i32,
         };
-
-        let line_count = editor.get_line_count();
-        let target_line = line.min(line_count - 1);
-        editor.set_caret_line(target_line);
-
-        // Use chars().count() for character count, not byte length
-        let line_text = editor.get_line(target_line).to_string();
-        let line_length = line_text.chars().count() as i32;
-        let target_col = col.min(line_length.max(0));
-        editor.set_caret_column(target_col);
-
-        self.sync_cursor_to_neovim();
-        crate::verbose_print!(
-            "[godot-neovim] `{}: Jumped to line {}, col {}",
-            mark,
-            target_line + 1,
-            target_col
-        );
+        editor.set_caret_line(line);
+        editor.set_caret_column(col);
     }
 
     /// Add current position to jump list

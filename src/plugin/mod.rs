@@ -210,6 +210,10 @@ pub struct GodotNeovimPlugin {
     /// Marks storage: char -> (line, col) - 0-indexed
     #[init(val = HashMap::new())]
     marks: HashMap<char, (i32, i32)>,
+    #[init(val = HashMap::new())]
+    file_marks: HashMap<char, (String, i32, i32)>,
+    #[init(val = None)]
+    pending_file_mark: Option<(String, i32, Option<i32>)>,
     /// Pending mark operation: Some('m') for set mark, Some('\'') for jump to line, Some('`') for jump to position
     #[init(val = None)]
     pending_mark_op: Option<char>,
@@ -1512,6 +1516,12 @@ impl GodotNeovimPlugin {
                     editor.set_caret_column(safe_col);
                     self.syncing_from_grid = false;
                 }
+            }
+        }
+
+        if let Some((path, line, col)) = self.pending_file_mark.take() {
+            if path == self.current_script_path {
+                self.place_mark_cursor(line, col);
             }
         }
 

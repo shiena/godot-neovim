@@ -117,16 +117,16 @@ impl GodotNeovimPlugin {
             return false;
         }
 
-        // Get the character (must be a-z for marks)
+        // Get the character (must be an ASCII letter for marks)
         let unicode = key_event.get_unicode();
         if unicode > 0 {
             if let Some(c) = char::from_u32(unicode) {
-                if c.is_ascii_lowercase() {
+                if c.is_ascii_alphabetic() {
                     self.pending_mark_op = None;
                     match op {
                         'm' => self.set_mark(c),
-                        '\'' => self.jump_to_mark_line(c),
-                        '`' => self.jump_to_mark_position(c),
+                        '\'' => self.jump_to_mark(c, false),
+                        '`' => self.jump_to_mark(c, true),
                         _ => {}
                     }
                     if let Some(mut viewport) = self.base().get_viewport() {
@@ -134,7 +134,7 @@ impl GodotNeovimPlugin {
                     }
                     return true;
                 }
-                // Non a-z character - cancel and let it be processed normally
+                // Non-letter character - cancel and let it be processed normally
                 self.pending_mark_op = None;
                 crate::verbose_print!(
                     "[godot-neovim] Cancelled pending mark op '{}' - invalid mark char '{}'",

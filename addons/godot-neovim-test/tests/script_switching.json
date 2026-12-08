@@ -36,5 +36,39 @@
     ],
     "expect_text": "AAA\nBBB",
     "expect_mode": "n"
+  },
+  {
+    "id": 643,
+    "name": "uppercase mark returns to the marked script using Apostrophe",
+    "text": "# start\n  # target",
+    "cursor": [1, 5],
+    "steps": [
+      {"event": "M"},
+      {"event": "A", "shift": true},
+      {"send": "gg"},
+      {"open": "res://addons/godot-neovim-test/sandbox_b.gd"},
+      {"event": "Apostrophe", "unicode": 39},
+      {"event": "A", "shift": true},
+      {"wait": 0.2}
+    ],
+    "expect_text": "# start\n  # target",
+    "expect_cursor": [1, 2]
+  },
+  {
+    "id": 644,
+    "name": "uppercase mark returns to the marked script using QuoteLeft",
+    "text": "# start\n  # target",
+    "cursor": [1, 5],
+    "steps": [
+      {"event": "M"},
+      {"event": "A", "shift": true},
+      {"send": "gg"},
+      {"open": "res://addons/godot-neovim-test/sandbox_b.gd"},
+      {"event": "QuoteLeft", "unicode": 96},
+      {"event": "A", "shift": true},
+      {"wait": 0.2}
+    ],
+    "expect_text": "# start\n  # target",
+    "expect_cursor": [1, 5]
   }
 ]
