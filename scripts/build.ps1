@@ -65,6 +65,7 @@ foreach ($dir in @($binDest, $luaDest, $inputDest)) {
 
 Write-Host ">> Deploying to $addonDest" -ForegroundColor Cyan
 Copy-Item $dll $binDest -Force
+Copy-Item (Join-Path $repoRoot 'addons\godot-neovim\*.gd') $addonDest -Force
 Copy-Item (Join-Path $repoRoot 'addons\godot-neovim\lua\godot_neovim\*.lua') $luaDest -Force
 Copy-Item (Join-Path $repoRoot 'addons\godot-neovim\input\*.gd') $inputDest -Force
 
