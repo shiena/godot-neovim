@@ -37,7 +37,9 @@ function M.setup_autocmds()
 
     -- Send modified flag changes (for undo/redo dirty flag sync)
     -- This fires when buffer's modified flag changes (true->false or false->true)
-    vim.api.nvim_create_autocmd('BufModifiedSet', {
+    local legacy_event = vim.fn.exists('##BufModifiedSet') == 1
+    vim.api.nvim_create_autocmd(legacy_event and 'BufModifiedSet' or 'OptionSet', {
+        pattern = not legacy_event and 'modified' or nil,
         group = augroup,
         callback = function()
             local bufnr = vim.api.nvim_get_current_buf()

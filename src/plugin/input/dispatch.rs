@@ -25,7 +25,7 @@ impl GodotNeovimPlugin {
     }
 
     /// Create a result dict indicating the key was handled internally (no GDScript dispatch needed)
-    fn dispatch_handled(&self) -> VarDictionary {
+    pub(in crate::plugin) fn dispatch_handled(&self) -> VarDictionary {
         self.mark_input_handled();
         let mut dict = VarDictionary::new();
         dict.set(KEY_NEEDS_DISPATCH, false);
@@ -33,7 +33,7 @@ impl GodotNeovimPlugin {
     }
 
     /// Create a result dict indicating the key should be dispatched to GDScript keymap
-    fn dispatch_key(&self, resolved_key: &str) -> VarDictionary {
+    pub(in crate::plugin) fn dispatch_key(&self, resolved_key: &str) -> VarDictionary {
         self.mark_input_handled();
         let mut dict = VarDictionary::new();
         dict.set(KEY_NEEDS_DISPATCH, true);
@@ -65,6 +65,10 @@ impl GodotNeovimPlugin {
         // =====================================================================
         let keycode = key_event.get_keycode();
         let unicode_char = char::from_u32(key_event.get_unicode());
+
+        if let Some(result) = self.resolve_leader(key_event) {
+            return result;
+        }
 
         // ----- Ctrl+/ (toggle comment) → pass through to Godot -----
         if key_event.is_command_or_control_pressed() && keycode == Key::SLASH {

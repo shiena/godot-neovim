@@ -177,4 +177,5 @@ static func get_replace_keymap() -> Dictionary:
 static func get_unbound_actions() -> PackedStringArray:
 	return [
 		"action_save",
+		"action_toggle_breakpoint",
 	]

@@ -89,6 +89,7 @@ addon_dest="$TEST_PROJECT/addons/godot-neovim"
 echo ">> Deploying to $addon_dest"
 mkdir -p "$addon_dest/bin/$bin_dir" "$addon_dest/lua/godot_neovim" "$addon_dest/input"
 cp "$artifact" "$addon_dest/bin/$bin_dir/"
+cp "$repo_root"/addons/godot-neovim/*.gd "$addon_dest/"
 cp "$repo_root"/addons/godot-neovim/lua/godot_neovim/*.lua "$addon_dest/lua/godot_neovim/"
 cp "$repo_root"/addons/godot-neovim/input/*.gd "$addon_dest/input/"
 

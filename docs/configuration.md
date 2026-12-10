@@ -14,6 +14,8 @@ All settings are available in **Editor > Editor Settings > Godot Neovim**.
 |---------|-------------|---------|
 | Neovim Executable Path | Path to Neovim executable. The plugin validates this path on startup. | `nvim.exe` (Windows) / `nvim` (macOS/Linux) |
 | Neovim Clean | Equivalent to the `--clean` startup option. When enabled, Neovim starts without loading any config files (init.lua, plugins, etc.). Recommended to keep enabled to avoid plugin compatibility issues. | true |
+| Leader | First key for Normal-mode `<Leader>` shortcuts. Enter one character or `<Space>`. | `<Space>` |
+| Local Leader | First key for Normal-mode `<LocalLeader>` shortcuts. | `,` |
 | Timeoutlen *(advanced)* | Time in milliseconds to wait for a mapped key sequence to complete. This setting appears when "Advanced Settings" is enabled in Editor Settings. | 1000 |
 
 ## Enable go to definition
@@ -47,6 +49,7 @@ The **Neovim Keymaps** dock panel allows you to customize key bindings without r
 - Control combinations: `<C-a>`, `<C-f>`, etc.
 - Cmd combinations (macOS): `<D-s>`, etc.
 - Special keys: `<CR>`, `<Esc>`, `<Tab>`, `<BS>`, etc.
+- Normal-mode leader shortcuts: enter `<Leader>s` in the Key column for Save to use Space then s with the default settings. Use `<LocalLeader>` for the second prefix. Both accept one or more printable suffix characters. If both prefixes resolve to the same shortcut, Local Leader takes precedence.
 - Key sequences: `gd`, `zo`, `ZZ`, `[[`, etc.
 
 **Validation:**

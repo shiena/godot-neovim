@@ -377,6 +377,12 @@ func _check(t: Dictionary) -> Dictionary:
 		result.diff["error"] = {"expected": "CodeEdit found", "actual": "null"}
 		return result
 
+	if t.has("expect_breakpoints"):
+		var actual := code_edit.get_breakpointed_lines()
+		if actual != PackedInt32Array(t.expect_breakpoints):
+			result.passed = false
+			result.diff["breakpoints"] = {"expected": t.expect_breakpoints, "actual": actual}
+
 	if t.has("expect_text"):
 		# Strip only trailing newlines (NOT spaces/tabs) so expectations
 		# with trailing whitespace like "hello " remain testable.
