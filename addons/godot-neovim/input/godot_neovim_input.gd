@@ -39,6 +39,15 @@ func _init() -> void:
 func setup(p_plugin: Object) -> void:
 	plugin = p_plugin
 
+	var settings := EditorInterface.get_editor_settings()
+	for entry: String in ["leader", "local_leader"]:
+		var path := "godot_neovim/" + entry
+		var default_key := "<Space>" if entry == "leader" else ","
+		if not settings.has_setting(path):
+			settings.set_setting(path, default_key)
+		settings.set_initial_value(path, default_key, false)
+	settings.settings_changed.connect(_on_settings_changed)
+
 	# Load default keymaps
 	keymaps["n"] = GodotNeovimDefaultKeymaps.get_normal_keymap()
 	var visual_map := GodotNeovimDefaultKeymaps.get_visual_keymap()
@@ -190,6 +199,7 @@ func _load_custom_keymaps_from_settings() -> void:
 func _push_custom_dispatch_keys() -> void:
 	if not plugin:
 		return
+	_push_leader_bindings()
 	var escape_keys := PackedStringArray()
 	for key in keymaps.get("i", {}):
 		var action = keymaps["i"][key]
@@ -208,7 +218,36 @@ func _push_custom_dispatch_keys() -> void:
 		plugin.call_deferred(&"set_custom_dispatch_keys", mode, custom)
 
 
+func _on_settings_changed() -> void:
+	var settings := EditorInterface.get_editor_settings()
+	if settings.check_changed_settings_in_group("godot_neovim"):
+		_push_leader_bindings()
+
+
+func _push_leader_bindings() -> void:
+	var settings := EditorInterface.get_editor_settings()
+	var sequences := PackedStringArray()
+	var names := PackedStringArray()
+	# Local bindings take precedence if both settings use the same key.
+	for prefix: String in ["<LocalLeader>", "<Leader>"]:
+		var setting := "local_leader" if prefix == "<LocalLeader>" else "leader"
+		var key := str(settings.get_setting("godot_neovim/" + setting))
+		if key.to_lower() == "<space>":
+			key = " "
+		if key.length() != 1:
+			continue
+		for name: String in keymaps.get("n", {}):
+			if name.to_lower().begins_with(prefix.to_lower()) and name.length() > prefix.length():
+				sequences.append(key + name.substr(prefix.length()))
+				var action = keymaps["n"][name]
+				names.append("" if action is String and action == "action_send_keys" else name)
+	plugin.call_deferred(&"set_leader_bindings", sequences, names)
+
+
 ## Disconnect this input handler from the plugin.
 func disconnect_handler() -> void:
 	if plugin:
+		var settings := EditorInterface.get_editor_settings()
+		if settings.settings_changed.is_connected(_on_settings_changed):
+			settings.settings_changed.disconnect(_on_settings_changed)
 		plugin.clear_input_handler()

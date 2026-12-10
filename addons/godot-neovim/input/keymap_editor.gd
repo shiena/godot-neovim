@@ -248,6 +248,13 @@ func _on_tree_item_edited() -> void:
 		return
 
 	# Validate key format
+	for prefix: String in ["<Leader>", "<LocalLeader>"]:
+		if new_text.to_lower().begins_with(prefix.to_lower()):
+			if current_display_mode != "n":
+				status_label.text = "Leader shortcuts are available in Normal mode"
+				_refresh_tree()
+				return
+			new_text = prefix + new_text.substr(prefix.length())
 	var validation_error := _validate_key(new_text)
 	if not validation_error.is_empty():
 		status_label.text = validation_error
@@ -413,6 +420,16 @@ const VALID_SINGLE_CHARS := (
 static func _validate_key(key: String) -> String:
 	if key.is_empty():
 		return "Key cannot be empty"
+
+	for prefix: String in ["<Leader>", "<LocalLeader>"]:
+		if key.begins_with(prefix):
+			var suffix := key.substr(prefix.length())
+			if suffix.is_empty():
+				return "Enter a key after %s" % prefix
+			for ch in suffix:
+				if VALID_SINGLE_CHARS.find(ch) == -1 or ch in ["<", ">"]:
+					return "Use printable characters after %s" % prefix
+			return ""
 
 	# Special key with angle brackets: <C-a>, <CR>, <C-A-Del>, etc.
 	if key.begins_with("<") and key.ends_with(">"):

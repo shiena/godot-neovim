@@ -13,6 +13,7 @@ pub(crate) mod filetype;
 mod input;
 mod insert_escape;
 mod keys;
+mod leader;
 mod lsp_startup;
 mod macros;
 mod marks;
@@ -416,6 +417,10 @@ pub struct GodotNeovimPlugin {
     /// are dispatched through the keymap instead of being sent to Neovim.
     #[init(val = std::collections::HashSet::new())]
     custom_normal_keys: std::collections::HashSet<String>,
+    #[init(val = Vec::new())]
+    leader_bindings: Vec<(String, String)>,
+    #[init(val = None)]
+    leader_pending: Option<leader::PendingLeader>,
     /// Visual-mode counterpart of custom_normal_keys.
     #[init(val = std::collections::HashSet::new())]
     custom_visual_keys: std::collections::HashSet<String>,
@@ -458,6 +463,7 @@ impl IEditorPlugin for GodotNeovimPlugin {
         {
             self.editor_has_focus();
         }
+        self.expire_leader_sequence();
         self.process_lsp_startup();
         self.process_command_results();
         self.retry_pending_neovim_switch();
@@ -971,6 +977,17 @@ impl GodotNeovimPlugin {
     #[func]
     fn _end_nvim_change_deferred(&mut self) {
         self.sync_manager.end_nvim_change();
+    }
+
+    #[func]
+    fn set_leader_bindings(&mut self, sequences: PackedStringArray, names: PackedStringArray) {
+        self.leader_bindings = sequences
+            .as_slice()
+            .iter()
+            .zip(names.as_slice())
+            .map(|(sequence, name)| (sequence.to_string(), name.to_string()))
+            .collect();
+        self.leader_pending = None;
     }
 
     /// Register keys whose keymap binding differs from the default
@@ -1776,6 +1793,8 @@ impl GodotNeovimPlugin {
     /// Clear the GDScript input handler, reverting to built-in Rust handling.
     #[func]
     fn clear_input_handler(&mut self) {
+        self.leader_bindings.clear();
+        self.leader_pending = None;
         crate::verbose_print!("[godot-neovim] GDScript input handler cleared");
         self.input_handler = None;
     }

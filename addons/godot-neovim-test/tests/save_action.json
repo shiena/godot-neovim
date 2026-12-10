@@ -236,5 +236,33 @@
     "expect_saved": true,
     "expect_text": "extends Node\nvar layout_save = 1",
     "expect_mode": "n"
+  },
+  {
+    "id": 709,
+    "name": "Leader sequence dispatches Save in normal mode",
+    "text": "extends Node\nvar shortcut = 709",
+    "cursor": [1, 0],
+    "keymap": {"n": {"<Leader>s": "action_save"}},
+    "steps": [
+      {"event": "Space", "unicode": 32},
+      {"event": "S"},
+      {"wait": 0.3}
+    ],
+    "expect_saved": true,
+    "expect_mode": "n"
+  },
+  {
+    "id": 710,
+    "name": "LocalLeader sequence dispatches Save in normal mode",
+    "text": "extends Node\nvar shortcut = 710",
+    "cursor": [1, 0],
+    "keymap": {"n": {"<LocalLeader>s": "action_save"}},
+    "steps": [
+      {"event": "Comma", "unicode": 44},
+      {"event": "S"},
+      {"wait": 0.3}
+    ],
+    "expect_saved": true,
+    "expect_mode": "n"
   }
 ]
