@@ -1,0 +1,16 @@
+[
+  {
+    "id": 711,
+    "name": "custom breakpoint shortcut sets and clears the current line",
+    "text": "extends Node\nvar a = 1\nvar b = 2",
+    "cursor": [1, 0],
+    "keymap": {"n": {"<LocalLeader>b": "action_toggle_breakpoint"}},
+    "steps": [
+      {"event": "Comma", "unicode": 44}, {"event": "B"},
+      {"send": "j"},
+      {"event": "Comma", "unicode": 44}, {"event": "B"},
+      {"event": "Comma", "unicode": 44}, {"event": "B"}
+    ],
+    "expect_breakpoints": [1]
+  }
+]

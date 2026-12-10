@@ -1985,6 +1985,21 @@ impl GodotNeovimPlugin {
         self.action_toggle_comment_impl();
     }
 
+    /// Toggle a debugger breakpoint on the active script's caret line.
+    #[func]
+    fn action_toggle_breakpoint(&mut self) {
+        if self.current_editor_type != EditorType::Script {
+            return;
+        }
+        if let Some(editor) = self.current_editor.as_mut() {
+            if editor.is_drawing_breakpoints_gutter() {
+                let line = editor.get_caret_line();
+                let enabled = !editor.is_line_breakpointed(line);
+                editor.set_line_as_breakpoint(line, enabled);
+            }
+        }
+    }
+
     /// Open forward search mode (/)
     #[func]
     fn action_open_search_forward(&mut self) {
